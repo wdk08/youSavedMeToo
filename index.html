@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>You Saved Me Too</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        body {
+            background: radial-gradient(circle at top,
+                    #1b2431 0%,
+                    #11161f 45%,
+                    #050608 100%);
+            color: white;
+            font-family: "Inter", sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            margin: 0px;
+            overflow: hidden;
+        }
+
+        html {
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ===========================
+           Background Layers
+        =========================== */
+
+        #terminal {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: .15;
+            user-select: none;
+        }
+
+        .terminal-line {
+            position: absolute;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 15px;
+            color: #8fb9ff;
+            white-space: nowrap;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            from {
+                transform: translateY(110vh);
+            }
+
+            to {
+                transform: translateY(-120vh);
+            }
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+        }
+
+        /* ===========================
+           Main Content
+        =========================== */
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 760px;
+            margin: auto;
+            padding: 90px 25px;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: "Playfair Display", serif;
+            font-size: clamp(50px, 8vw, 68px);
+
+            text-shadow:
+                0 0 20px rgba(120, 170, 255, .25),
+                0 0 50px rgba(120, 170, 255, .12);
+        }
+
+        .tagline {
+            margin-top: 14px;
+            color: #b7c7dd;
+            font-style: italic;
+            font-size: 18px;
+        }
+
+        .author {
+            margin-top: 20px;
+            color: #9b9b9b;
+        }
+
+        .divider {
+            width: 90px;
+            height: 2px;
+            margin: 35px auto;
+            background: #6ea7ff;
+            opacity: .6;
+        }
+
+        h2 {
+            font-family: "Playfair Display", serif;
+            margin-bottom: 20px;
+        }
+
+        p {
+            line-height: 1.85;
+            color: #dddddd;
+            font-size: 17px;
+        }
+
+        .buttons {
+            margin-top: 45px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        button {
+            background: rgba(0, 0, 0, .4);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, .12);
+            border-radius: 8px;
+            padding: 14px 26px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        button:hover {
+            border-color: #6ea7ff;
+            box-shadow: 0 0 18px rgba(110, 167, 255, .35);
+            transform: translateY(-2px);
+        }
+
+        .quote {
+            margin-top: 70px;
+            color: #b5c3d6;
+            font-style: italic;
+            font-size: 20px;
+            opacity: .85;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Terminal Background -->
+    <div id="terminal"></div>
+
+    <!-- Rain -->
+    <canvas id="rain"></canvas>
+
+    <!-- Content -->
+    <div class="container">
+
+        <h1>You Saved Me Too</h1>
+
+        <div class="tagline">
+            Sometimes the person you save... is the one who saves you.
+        </div>
+
+        <div class="author">
+            <strong>Written by William Kapadia</strong>
+        </div>
+
+        <div class="divider"></div>
+
+        <h2>Synopsis</h2>
+
+        <p>
+            After a devastating mistake costs an innocent person their life, NSA cyber analyst
+            Jonah Walker isolates himself from the world, convinced he no longer deserves a
+            future. On the night he plans to end his life, a violent storm forces a young woman
+            named Nora onto his doorstep. As two strangers burdened by their own pasts begin to
+            heal together, Jonah discovers that redemption isn't something you find alone.
+        </p>
+
+        <div class="buttons">
+            <a href="You_Saved_me_too.pdf"><button>View Script</button></a>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================
+        // Rain
+        // ==========================
+
+        const canvas = document.getElementById("rain");
+        const ctx = canvas.getContext("2d");
+
+        function resize() {
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+        }
+
+        resize();
+        addEventListener("resize", resize);
+
+        const rain = [];
+
+        for (let i = 0; i < 550; i++) {
+            rain.push({
+                x: Math.random() * innerWidth,
+                y: Math.random() * innerHeight,
+                len: Math.random() * 18 + 8,
+                speed: Math.random() * 4 + 4
+            });
+        }
+
+        function animateRain() {
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = "rgba(180,205,255,.35)";
+            ctx.lineWidth = 1;
+
+            ctx.beginPath();
+
+            rain.forEach(drop => {
+
+                ctx.moveTo(drop.x, drop.y);
+                ctx.lineTo(drop.x, drop.y + drop.len);
+
+                drop.y += drop.speed;
+
+                if (drop.y > canvas.height) {
+                    drop.y = -20;
+                    drop.x = Math.random() * canvas.width;
+                }
+
+            });
+
+            ctx.stroke();
+
+            requestAnimationFrame(animateRain);
+
+        }
+
+        animateRain();
+
+        // ==========================
+        // Floating Terminal Text
+        // ==========================
+
+        const snippets = [
+            "NSA // INTERNAL NETWORK",
+            "AUTHENTICATING...",
+            "CASE FILE: JB-327",
+            "STATUS: CLASSIFIED",
+            "MISSION STATUS: FAILED",
+            "ACCESS DENIED",
+            "CONNECTION LOST",
+            "ARCHIVE RESTORE...",
+            "USER: JBRADLEY",
+            "CLEARANCE: REVOKED",
+            "INCIDENT REPORT",
+            "RECOVERING...",
+            "ERROR",
+            "SIGNAL LOST",
+            "SESSION TERMINATED",
+            "ENCRYPTION VERIFIED",
+            "FILE CORRUPTED",
+            "DO NOT DISTRIBUTE",
+            "OPERATION SILENT VEIL"
+        ];
+
+        const terminal = document.getElementById("terminal");
+
+        snippets.forEach(text => {
+
+            const line = document.createElement("div");
+            line.className = "terminal-line";
+            line.textContent = text;
+
+            line.style.left = Math.random() * 90 + "%";
+            line.style.top = Math.random() * 100 + "%";
+
+            line.style.animationDuration =
+                (70 + Math.random() * 50) + "s";
+
+            line.style.animationDelay =
+                (-Math.random() * 100) + "s";
+
+            line.style.fontSize =
+                (13 + Math.random() * 3) + "px";
+
+            terminal.appendChild(line);
+
+        });
+
+    </script>
+
+</body>
+
+</html>
